@@ -6,13 +6,29 @@
 <style>
 :root{--bg:#f3f7f4;--ink:#17251d;--muted:#607166;--green:#145c3b;--green2:#24784e;--line:#d8e4db;--card:#fff;--pale:#e8f2eb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}header{background:linear-gradient(120deg,#103c2a,#1c6845);color:#fff;padding:34px max(5vw,20px)}header h1{font-size:clamp(30px,5vw,48px);margin:0 0 8px}header p{margin:0;max-width:850px;line-height:1.6;color:#e2f0e7}.wrap{max-width:1160px;margin:auto;padding:22px 22px 60px}.toolbar{display:grid;grid-template-columns:1fr 220px;gap:12px;position:sticky;top:0;background:#f3f7f4f2;padding:14px 0;z-index:5;border-bottom:1px solid var(--line)}input,select{padding:12px 14px;border:1px solid #c5d5c9;border-radius:10px;background:#fff;font:inherit;color:var(--ink)}.count{color:var(--muted);font-size:14px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:15px}.birdcard{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 4px 15px #153c2410}.thumb{height:155px;background:#e4eee7;display:grid;place-items:center;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.thumb span{color:var(--muted);padding:20px;text-align:center}.cardbody{padding:15px}.cardbody h2{font-size:18px;margin:0 0 3px}.sci{font-size:13px;color:var(--muted);font-style:italic}.pill{display:inline-block;background:var(--pale);color:var(--green);border-radius:99px;padding:4px 9px;font-size:12px;margin:9px 0}.cardbody button,.btn{border:0;background:var(--green);color:white;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}.cardbody button:hover,.btn:hover{background:var(--green2)}.course{display:none}.course.active{display:block}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px;flex-wrap:wrap}.nav{display:flex;gap:8px}.nav button{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 14px;border-radius:9px;font:inherit;cursor:pointer}.nav button.primary{background:var(--green);color:white;border-color:var(--green)}.nav button:disabled{opacity:.4;cursor:not-allowed}.progress{font-weight:650;color:var(--muted);font-size:14px}.slide{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,42px);min-height:490px;box-shadow:0 5px 24px #153c240c}.eyebrow{color:var(--green2);font-weight:800;letter-spacing:.12em;font-size:12px;text-transform:uppercase}.slide h2{font-size:clamp(27px,4vw,39px);margin:10px 0}.sub{color:var(--muted);font-style:italic}.layout{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}.photo{min-height:310px;background:#e9f0eb;border-radius:13px;overflow:hidden;display:grid;place-items:center}.photo img{width:100%;height:100%;min-height:310px;object-fit:contain}.photo span{padding:24px;color:var(--muted);text-align:center}.facts{line-height:1.65}.facts h3{margin:0 0 8px;color:var(--green)}.facts ul{padding-left:20px;margin:0 0 18px}.facts li{margin:7px 0}.callout{background:#edf5ef;border-left:4px solid var(--green2);padding:13px 15px;border-radius:8px;line-height:1.55;margin:15px 0}.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.links a{background:#edf3ee;color:var(--green);text-decoration:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:650}.back{background:transparent!important;color:var(--green)!important;border:1px solid var(--green)!important}@media(max-width:720px){.toolbar{grid-template-columns:1fr;position:static}.layout{grid-template-columns:1fr}.photo,.photo img{min-height:240px}.slide{min-height:0}.topline{align-items:flex-start}}
+.section-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}.section-tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:11px 16px;font:inherit;cursor:pointer}.section-tabs button.active{background:var(--green);border-color:var(--green);color:#fff}.identify-section{margin:8px 0 28px}.identify-section[hidden]{display:none}.identify-intro{margin:12px 0 18px}.identify-intro h2{font-size:clamp(25px,4vw,36px);margin:5px 0}.identify-intro p{color:var(--muted);line-height:1.6;max-width:850px}.identify-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);box-shadow:0 4px 15px #153c2410}.identify-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.identify-grid label{display:flex;flex-direction:column;gap:7px;font-weight:650;font-size:14px}.identify-grid select,.identify-grid input{width:100%;font:inherit;font-weight:400}.identify-wide{grid-column:1/-1}.identify-actions{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}.identify-results{margin-top:12px}.identify-results>p{color:var(--muted);line-height:1.5}.identify-result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.identify-result{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfb}.identify-result h3{margin:0 0 3px;font-size:17px}.identify-result .sci{display:block;margin-bottom:8px}.identify-result p{font-size:13px;line-height:1.5;color:var(--muted);margin:7px 0}.identify-result button{margin-top:8px}.identify-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}@media(max-width:650px){.identify-grid{grid-template-columns:1fr}.identify-wide{grid-column:auto}}
 </style></head>
 <body>
 <header><h1>Birds of VSA</h1><p>A focused field-identification course covering 35 birds, with two structured learning slides for every species. Learn the most useful visual clues first, then connect them to voice, habitat, behaviour and ecology.</p></header>
 <main class="wrap">
+<nav class="section-tabs" aria-label="Bird tools"><button type="button" class="active" data-section="catalog">Bird Catalogue</button><button type="button" data-section="identify">Identify a Bird</button></nav>
 <section id="catalog">
 <div class="toolbar"><input id="search" type="search" placeholder="Search common or scientific name…"><select id="family"><option value="">All families</option></select></div>
 <div class="count" id="count"></div><div class="count" id="photoAudit">Checking species-photo matches for all 35 birds…</div><div class="grid" id="grid"></div>
+</section>
+<section id="identify" class="identify-section" hidden>
+<div class="identify-intro"><div class="eyebrow">Field identification tool</div><h2>Identify a Bird</h2><p>Choose the clues you actually observed. Leave anything uncertain blank. Results are possible matches from the 35 VSA course species, not automatic photo or sound recognition.</p></div>
+<div class="identify-card">
+<div class="identify-grid">
+<label>Where did you see it?<select id="idHabitat"><option value="">Any habitat</option></select></label>
+<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label>
+<label>Main colour<select id="idColour"><option value="">Not sure</option><option>Black / dark</option><option>White / pale</option><option>Brown / rufous</option><option>Green</option><option>Yellow</option><option>Blue</option><option>Grey</option><option>Red / orange</option></select></label>
+<label>Distinctive feature<select id="idFeature"><option value="">Not sure</option><option>Long tail</option><option>Forked tail</option><option>Long legs</option><option>Long bill</option><option>Hooked bill</option><option>Crest</option><option>Eye-ring / eyebrow</option><option>White wing patch</option><option>Spotted or barred plumage</option><option>Hovers in place</option><option>Swims / wades</option><option>Perches upright</option></select></label>
+<label class="identify-wide">Name clue (optional)<input id="idText" type="search" placeholder="Search common name, scientific name or a clue"></label>
+</div>
+<div class="identify-actions"><button type="button" class="btn" id="idFind">Find possible matches</button><button type="button" class="btn back" id="idClear">Clear filters</button></div>
+<div id="identifyResults" class="identify-results" aria-live="polite"><p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p></div>
+</div>
 </section>
 <section id="course" class="course">
 <div class="topline"><div class="progress" id="progress">Bird 1 of 35 · Slide 1 of 2</div><div class="nav"><button id="back" class="back">← All birds</button><button id="prev">← Previous</button><button id="next" class="primary">Next →</button></div></div>
@@ -109,5 +125,51 @@ else{$("#slide").innerHTML='<div class="eyebrow">Slide 2 · Ecology, sound and b
 }
 $("#back").onclick=closeCourse;$("#prev").onclick=()=>{if(slideNo===1)slideNo=0;else if(current>0){current--;slideNo=1;}renderSlide();window.scrollTo(0,0);};$("#next").onclick=()=>{if(slideNo===0)slideNo=1;else if(current<birds.length-1){current++;slideNo=0;}else{closeCourse();return;}renderSlide();window.scrollTo(0,0);};$("#search").addEventListener("input",renderCatalog);$("#family").addEventListener("change",renderCatalog);
 [...new Set(birds.map(b=>b.family))].sort().forEach(f=>{const o=document.createElement("option");o.value=f;o.textContent=f;$("#family").appendChild(o);});
+
+const colourClues={
+"Black / dark":["black","dark","brownish-black","dark brown","blackish"],
+"White / pale":["white","pale","cream","grey-and-white","gray-and-white"],
+"Brown / rufous":["brown","rufous","chestnut","buff","streaked"],
+"Green":["green","olive"],
+"Yellow":["yellow","golden"],
+"Blue":["blue","bluish"],
+"Grey":["grey","gray","slate"],
+"Red / orange":["red","orange","rufous","chestnut"]
+};
+const featureClues={
+"Long tail":["long tail","long-tailed","tail"],
+"Forked tail":["forked tail","forked","shallow fork"],
+"Long legs":["long legs","long-legged","legs"],
+"Long bill":["long bill","long-billed","bill"],
+"Hooked bill":["hooked bill","hooked","raptor","eagle","kite","harrier","falcon"],
+"Crest":["crest","crested"],
+"Eye-ring / eyebrow":["eye-ring","eyering","eyebrow","white eyebrow","pale eye-ring"],
+"White wing patch":["white wing","wing patch","white panel"],
+"Spotted or barred plumage":["spotted","spots","barred","bars","streaked"],
+"Hovers in place":["hover","hovering"],
+"Swims / wades":["swim","swims","wade","wades","water","wetland","marsh","lake"],
+"Perches upright":["upright stance","upright","perch"]
+};
+function birdText(b){return [b.name,b.sci,b.family,b.habitat,b.look,b.compare,b.food,b.nest,b.voice].join(" ").toLowerCase();}
+function matchClues(b,colour,feature){
+const t=birdText(b);
+if(colour&&!(colourClues[colour]||[]).some(x=>t.includes(x)))return false;
+if(feature&&!(featureClues[feature]||[]).some(x=>t.includes(x)))return false;
+return true;
+}
+function showIdentifyResults(){
+const habitat=$("#idHabitat").value,family=$("#idFamily").value,colour=$("#idColour").value,feature=$("#idFeature").value,q=$("#idText").value.trim().toLowerCase();
+const hits=birds.filter(b=>(!habitat||b.habitat===habitat)&&(!family||b.family===family)&&matchClues(b,colour,feature)&&(!q||birdText(b).includes(q)));
+$("#identifyResults").innerHTML='<p><strong>'+hits.length+' possible matches</strong> in the 35-species VSA checklist.</p><div class="identify-result-grid">'+hits.map(b=>'<article class="identify-result"><h3>'+esc(b.name)+'</h3><span class="sci">'+esc(b.sci)+'</span><p><strong>Habitat:</strong> '+esc(b.habitat)+'</p><p>'+esc(b.look.slice(0,230))+(b.look.length>230?'…':'')+'</p><button class="btn" type="button" data-identify-open="'+b.id+'">Open bird lesson →</button></article>').join('')+'</div>'+(hits.length===0?'<p>No matches in the VSA checklist. Try removing one clue or selecting a broader option.</p>':'')+'<p class="identify-note">These filters compare your clues with the course descriptions. They provide a shortlist, not a guaranteed identification. Check at least two independent field marks before deciding.</p>';
+document.querySelectorAll("[data-identify-open]").forEach(btn=>btn.onclick=()=>{const i=birds.findIndex(b=>b.id===Number(btn.dataset.identifyOpen));if(i>=0){$("#identify").hidden=true;$("#catalog").style.display="none";openBird(i);}});
+}
+const idHabitats=[...new Set(birds.map(b=>b.habitat))].sort();
+const idFamilies=[...new Set(birds.map(b=>b.family))].sort();
+idHabitats.forEach(v=>$("#idHabitat").insertAdjacentHTML("beforeend",'<option>'+esc(v)+'</option>'));
+idFamilies.forEach(v=>$("#idFamily").insertAdjacentHTML("beforeend",'<option>'+esc(v)+'</option>'));
+$("#idFind").onclick=showIdentifyResults;
+$("#idClear").onclick=()=>{$("#idHabitat").value=$("#idFamily").value=$("#idColour").value=$("#idFeature").value=$("#idText").value="";$("#identifyResults").innerHTML='<p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p>';};
+document.querySelectorAll("[data-section]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.section;$("#catalog").style.display=target==="catalog"?"block":"none";$("#identify").hidden=target!=="identify";document.querySelectorAll("[data-section]").forEach(x=>x.classList.toggle("active",x===btn));$("#course").classList.remove("active");window.scrollTo(0,0);}));
+
 renderCatalog();
 </script></body></html>
