@@ -80,7 +80,7 @@ function commonsSearch(b){
    const scientificMatch=evidence.includes(sci);
    const exactCommonTitle=titleN.includes(common);
    const nonPhoto=/distribution map|range map|illustration|drawing|sketch|painting|museum specimen|egg(s)? of|nest(s)? of/i.test([title,description,objectName,categories].join(" "));
-   const rasterPhoto=/^image\\/(jpeg|png|webp|tiff)$/i.test(info?.mime||"");
+   const rasterPhoto=/^image\/(jpeg|png|webp|tiff)$/i.test(info?.mime||"");
    return {p,info,meta,title,description,scientificMatch,exactCommonTitle,verified:(scientificMatch||exactCommonTitle)&&!nonPhoto&&rasterPhoto};
   }).filter(x=>x.info?.thumburl&&x.verified);
   candidates.sort((a,b)=>Number(b.scientificMatch)-Number(a.scientificMatch));
