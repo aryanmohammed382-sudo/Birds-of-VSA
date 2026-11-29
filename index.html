@@ -26,7 +26,7 @@
 <div class="identify-card">
 <div class="identify-grid">
 <label>Where did you see it?<select id="idHabitat"><option value="">Any habitat</option></select></label>
-<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label><label>Approximate size<select id="idSize"><option value="">Not sure</option><option value="small">Small / tiny</option><option value="medium">Medium-sized</option><option value="large">Large</option></select></label><label>Flight / movement<select id="idMovement"><option value="">Not sure</option><option value="soar">Soars / glides</option><option value="hover">Hovers</option><option value="water">Swims / wades / dives</option><option value="aerial">Catches insects in flight</option><option value="ground">Feeds mostly on the ground</option></select></label>
+<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label><label>Approximate size<select id="idSize"><option value="">Not sure</option><option value="sunbird">About the size of a sunbird (10–12 cm)</option><option value="bulbul">About the size of a bulbul (18–21 cm)</option><option value="myna">About the size of a myna (23–25 cm)</option><option value="pigeon">About the size of a pigeon (30–33 cm)</option><option value="kite">About the size of a kite (50–65 cm)</option><option value="eagle">About the size of an eagle (65–85 cm)</option></select></label><label>Flight / movement<select id="idMovement"><option value="">Not sure</option><option value="soar">Soars / glides</option><option value="hover">Hovers</option><option value="water">Swims / wades / dives</option><option value="aerial">Catches insects in flight</option><option value="ground">Feeds mostly on the ground</option></select></label>
 <label>Main colour<select id="idColour"><option value="">Not sure</option><option>Black / dark</option><option>White / pale</option><option>Brown / rufous</option><option>Green</option><option>Yellow</option><option>Blue</option><option>Grey</option><option>Red / orange</option></select></label>
 <label>Distinctive feature<select id="idFeature"><option value="">Not sure</option><option>Long tail</option><option>Forked tail</option><option>Long legs</option><option>Long bill</option><option>Hooked bill</option><option>Crest</option><option>Eye-ring / eyebrow</option><option>White wing patch</option><option>Spotted or barred plumage</option><option>Hovers in place</option><option>Swims / wades</option><option>Perches upright</option></select></label>
 <label class="identify-wide">Name clue (optional)<input id="idText" type="search" placeholder="Search common name, scientific name or a clue"></label>
@@ -184,7 +184,18 @@ if(colour&&!(colourClues[colour]||[]).some(x=>t.includes(x)))return false;
 if(feature&&!(featureClues[feature]||[]).some(x=>t.includes(x)))return false;
 return true;
 }
-function sizeMatch(b,size){const t=birdText(b);if(size==="small")return /tiny|small|slender|compact/.test(t);if(size==="medium")return /medium|moderate|intermediate/.test(t);if(size==="large")return /large|largest|very large|bulky/.test(t);return true;}
+// Approximate total body lengths (cm), used only for visual size comparison.
+const speciesLengthCm={
+"Black-winged Kite":33,"Brahminy Kite":45,"Black Kite":55,"Greater Spotted Eagle":70,"Western Marsh Harrier":50,
+"Grey Wagtail":19,"White-browed Wagtail":21,"Oriental Magpie-Robin":20,"Spotted Dove":30,"White-cheeked Barbet":23,
+"Taiga Flycatcher":12,"Blyth's Reed Warbler":13,"Purple-rumped Sunbird":10,"Purple Sunbird":10,"Red-vented Bulbul":20,
+"Red-whiskered Bulbul":20,"Black Drongo":29,"Ashy Drongo":29,"Black-headed Ibis":75,"Indian Golden Oriole":25,
+"Barn Swallow":17,"Eastern Red-rumped Swallow":17,"Shikra":30,"Little Swift":15,"Common Hawk-Cuckoo":36,
+"Alpine Swift":22,"Glossy Ibis":56,"Eastern Barn Owl":34,"Common Myna":24,"Jungle Myna":23,
+"White-browed Bulbul":20,"Oriental White-eye":10,"Little Cormorant":50,"Indian Cormorant":63,"Great Cormorant":90
+};
+const sizeBands={sunbird:[7,14],bulbul:[15,22],myna:[22,29],pigeon:[28,38],kite:[40,64],eagle:[65,100]};
+function sizeMatch(b,size){if(!size)return true;const length=speciesLengthCm[b.name];const band=sizeBands[size];return Number.isFinite(length)&&!!band&&length>=band[0]&&length<=band[1];}
 function movementMatch(b,m){const t=birdText(b);if(m==="soar")return /soar|glid|buoyant flight/.test(t);if(m==="hover")return /hover/.test(t);if(m==="water")return /swim|wade|dive|underwater|aquatic/.test(t);if(m==="aerial")return /aerial sall|in flight|catches.*flight|flying insects/.test(t);if(m==="ground")return /on the ground|ground/.test(t);return true;}
 function showIdentifyResults(){
 const habitat=$("#idHabitat").value,family=$("#idFamily").value,colour=$("#idColour").value,feature=$("#idFeature").value,size=$("#idSize").value,movement=$("#idMovement").value,q=$("#idText").value.trim().toLowerCase();
