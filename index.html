@@ -26,7 +26,7 @@
 <div class="identify-card">
 <div class="identify-grid">
 <label>Where did you see it?<select id="idHabitat"><option value="">Any habitat</option></select></label>
-<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label>
+<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label><label>Approximate size<select id="idSize"><option value="">Not sure</option><option value="small">Small / tiny</option><option value="medium">Medium-sized</option><option value="large">Large</option></select></label><label>Flight / movement<select id="idMovement"><option value="">Not sure</option><option value="soar">Soars / glides</option><option value="hover">Hovers</option><option value="water">Swims / wades / dives</option><option value="aerial">Catches insects in flight</option><option value="ground">Feeds mostly on the ground</option></select></label>
 <label>Main colour<select id="idColour"><option value="">Not sure</option><option>Black / dark</option><option>White / pale</option><option>Brown / rufous</option><option>Green</option><option>Yellow</option><option>Blue</option><option>Grey</option><option>Red / orange</option></select></label>
 <label>Distinctive feature<select id="idFeature"><option value="">Not sure</option><option>Long tail</option><option>Forked tail</option><option>Long legs</option><option>Long bill</option><option>Hooked bill</option><option>Crest</option><option>Eye-ring / eyebrow</option><option>White wing patch</option><option>Spotted or barred plumage</option><option>Hovers in place</option><option>Swims / wades</option><option>Perches upright</option></select></label>
 <label class="identify-wide">Name clue (optional)<input id="idText" type="search" placeholder="Search common name, scientific name or a clue"></label>
@@ -183,9 +183,11 @@ if(colour&&!(colourClues[colour]||[]).some(x=>t.includes(x)))return false;
 if(feature&&!(featureClues[feature]||[]).some(x=>t.includes(x)))return false;
 return true;
 }
+function sizeMatch(b,size){const t=birdText(b);if(size==="small")return /tiny|small|slender|compact/.test(t);if(size==="medium")return /medium|moderate|intermediate/.test(t);if(size==="large")return /large|largest|very large|bulky/.test(t);return true;}
+function movementMatch(b,m){const t=birdText(b);if(m==="soar")return /soar|glid|buoyant flight/.test(t);if(m==="hover")return /hover/.test(t);if(m==="water")return /swim|wade|dive|underwater|aquatic/.test(t);if(m==="aerial")return /aerial sall|in flight|catches.*flight|flying insects/.test(t);if(m==="ground")return /on the ground|ground/.test(t);return true;}
 function showIdentifyResults(){
-const habitat=$("#idHabitat").value,family=$("#idFamily").value,colour=$("#idColour").value,feature=$("#idFeature").value,q=$("#idText").value.trim().toLowerCase();
-const hits=birds.filter(b=>(!habitat||b.habitat===habitat)&&(!family||b.family===family)&&matchClues(b,colour,feature)&&(!q||birdText(b).includes(q)));
+const habitat=$("#idHabitat").value,family=$("#idFamily").value,colour=$("#idColour").value,feature=$("#idFeature").value,size=$("#idSize").value,movement=$("#idMovement").value,q=$("#idText").value.trim().toLowerCase();
+const hits=birds.filter(b=>(!habitat||b.habitat===habitat)&&(!family||b.family===family)&&matchClues(b,colour,feature)&&(!size||sizeMatch(b,size))&&(!movement||movementMatch(b,movement))&&(!q||birdText(b).includes(q)));
 $("#identifyResults").innerHTML='<p><strong>'+hits.length+' possible matches</strong> in the 35-species VSA checklist.</p><div class="identify-result-grid">'+hits.map(b=>'<article class="identify-result"><h3>'+esc(b.name)+'</h3><span class="sci">'+esc(b.sci)+'</span><p><strong>Habitat:</strong> '+esc(b.habitat)+'</p><p>'+esc(b.look.slice(0,230))+(b.look.length>230?'…':'')+'</p><button class="btn" type="button" data-identify-open="'+b.id+'">Open bird lesson →</button></article>').join('')+'</div>'+(hits.length===0?'<p>No matches in the VSA checklist. Try removing one clue or selecting a broader option.</p>':'')+'<p class="identify-note">These filters compare your clues with the course descriptions. They provide a shortlist, not a guaranteed identification. Check at least two independent field marks before deciding.</p>';
 document.querySelectorAll("[data-identify-open]").forEach(btn=>btn.onclick=()=>{const i=birds.findIndex(b=>b.id===Number(btn.dataset.identifyOpen));if(i>=0){$("#identify").hidden=true;$("#catalog").style.display="none";openBird(i);}});
 }
@@ -194,7 +196,7 @@ const idFamilies=[...new Set(birds.map(b=>b.family))].sort();
 idHabitats.forEach(v=>$("#idHabitat").insertAdjacentHTML("beforeend",'<option>'+esc(v)+'</option>'));
 idFamilies.forEach(v=>$("#idFamily").insertAdjacentHTML("beforeend",'<option>'+esc(v)+'</option>'));
 $("#idFind").onclick=showIdentifyResults;
-$("#idClear").onclick=()=>{$("#idHabitat").value=$("#idFamily").value=$("#idColour").value=$("#idFeature").value=$("#idText").value="";$("#identifyResults").innerHTML='<p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p>';};
+$("#idClear").onclick=()=>{$("#idHabitat").value=$("#idFamily").value=$("#idColour").value=$("#idFeature").value=$("#idSize").value=$("#idMovement").value=$("#idText").value="";$("#identifyResults").innerHTML='<p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p>';};
 let activeBirdTool="catalog";
 document.querySelectorAll("[data-section]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.section;activeBirdTool=target;$("#catalog").style.display=target==="catalog"?"block":"none";$("#identify").hidden=target!=="identify";$("#quiz").hidden=target!=="quiz";$("#journal").hidden=target!=="journal";document.querySelectorAll("[data-section]").forEach(x=>x.classList.toggle("active",x===btn));$("#course").classList.remove("active");window.scrollTo(0,0);}));
 
