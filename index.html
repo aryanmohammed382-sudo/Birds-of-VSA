@@ -209,7 +209,7 @@ function renderQuizQuestion(){
  const prompts=[
   {q:'Which bird matches this visual description? '+b.look,why:b.compare},
   {q:'You hear/observe this field clue: '+b.voice+' Which species in the course is being described?',why:b.look},
-  {q:'Which species is associated with this habitat? '+b.habitat,why:b.look}
+  {q:'Which bird matches this combination of field marks and habitat? '+b.look+' Habitat: '+b.habitat,why:b.compare}
  ];
  const p=prompts[quizAt%prompts.length];
  stage.innerHTML='<div class="muted">Question '+(quizAt+1)+' of '+quizDeck.length+' · Score '+quizScore+'</div><div class="quiz-question">'+esc(p.q)+'</div><div class="quiz-options">'+opts.map(x=>'<button type="button" data-answer="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div><div id="quizFeedback"></div>';
