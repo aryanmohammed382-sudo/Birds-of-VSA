@@ -220,8 +220,6 @@ input,select,textarea{border:1px solid #d3d9ce;border-radius:11px;background:#ff
 
 
 /* Automatic wildlife publishing: no manual transfer panel or publish step. */
-#wildlife .wildlife-migration{display:none!important}
-#wildlife #wildlifeSave{display:none!important}
 #wildlife .wildlife-upload small{font-weight:600}
 </style></head>
 <body>
@@ -586,7 +584,7 @@ async function saveWildlife(fileOverride){
  const creditedContributor=contributor.length>=2?contributor:"VSA Wildlife contributor";
  if(!files.length){$("#wildlifeStatus").textContent="Choose one or more files before publishing.";return;}
  const title=$("#wildlifeTitle").value.trim(),species=$("#wildlifeSpecies").value.trim(),location=$("#wildlifeLocation").value.trim(),caption=$("#wildlifeCaption").value.trim();
- const button=$("#wildlifeSave");button.disabled=true;let published=0;
+ let published=0;
  try{
   const user=await ensureWildlifeIdentity();
   for(const file of files){
@@ -612,7 +610,7 @@ async function saveWildlife(fileOverride){
  }catch(e){
   $("#wildlifeStatus").textContent="Published "+published+" of "+files.length+" file(s). "+(e.message||"Upload failed")+". Refresh the gallery before retrying to check which files were published.";
   await renderWildlife();
- }finally{button.disabled=false;}
+ }finally{}
 }
 $("#wildlifeFiles").addEventListener("change",e=>{wildlifeSetFiles(e.target.files);if(e.target.files&&e.target.files.length)saveWildlife();});
 $("#wildlifeRefresh").onclick=renderWildlife;
