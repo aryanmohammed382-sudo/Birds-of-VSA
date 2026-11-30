@@ -580,8 +580,8 @@ async function deleteWildlifeMedia(id){
   await renderWildlife();
  }catch(e){$("#wildlifeStatus").textContent="Could not delete media: "+(e.message||"Unknown error");}
 }
-async function saveWildlife(){
- const files=Array.from($("#wildlifeFiles").files||[]);
+async function saveWildlife(fileOverride){
+ const files=Array.from(fileOverride||$("#wildlifeFiles").files||[]);
  const contributor=$("#wildlifeContributor").value.trim();
  const creditedContributor=contributor.length>=2?contributor:"VSA Wildlife contributor";
  if(!files.length){$("#wildlifeStatus").textContent="Choose one or more files before publishing.";return;}
@@ -615,7 +615,6 @@ async function saveWildlife(){
  }finally{button.disabled=false;}
 }
 $("#wildlifeFiles").addEventListener("change",e=>{wildlifeSetFiles(e.target.files);if(e.target.files&&e.target.files.length)saveWildlife();});
-$("#wildlifeSave").onclick=saveWildlife;
 $("#wildlifeRefresh").onclick=renderWildlife;
 $("#wildlifeFilter").onchange=renderWildlife;
 $("#wildlifeSearch").addEventListener("input",renderWildlife);
@@ -623,11 +622,10 @@ const wildlifeDrop=$("#wildlifeDrop");
 
 wildlifeDrop.addEventListener("dragover",e=>{e.preventDefault();wildlifeDrop.classList.add("dragover");});
 wildlifeDrop.addEventListener("dragleave",e=>{if(!wildlifeDrop.contains(e.relatedTarget))wildlifeDrop.classList.remove("dragover");});
-wildlifeDrop.addEventListener("drop",e=>{e.preventDefault();wildlifeDrop.classList.remove("dragover");wildlifeSetFiles(e.dataTransfer.files);if(e.dataTransfer.files&&e.dataTransfer.files.length)saveWildlife();});
+wildlifeDrop.addEventListener("drop",e=>{e.preventDefault();wildlifeDrop.classList.remove("dragover");wildlifeSetFiles(e.dataTransfer.files);if(e.dataTransfer.files&&e.dataTransfer.files.length)saveWildlife(e.dataTransfer.files);});
 wildlifeChannel=wildlifeSupabase.channel("vsa-wildlife-gallery").on("postgres_changes",{event:"*",schema:"public",table:"wildlife_media"},()=>renderWildlife()).subscribe();
 
 
 ensureWildlifeIdentity().then(()=>renderWildlife()).catch(e=>{$("#wildlifeStatus").textContent=e.message||"Private uploader setup failed. You can still view the public gallery.";renderWildlife();});
 renderCatalog();
-setTimeout(autoImportLegacyWildlife,1200);
 </script></body></html>
