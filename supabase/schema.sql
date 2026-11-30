@@ -30,15 +30,25 @@ create policy "Public can view VSA wildlife media"
 on public.wildlife_media for select to anon, authenticated using (true);
 
 drop policy if exists "Visitors can publish VSA wildlife media" on public.wildlife_media;
-create policy "Visitors can publish VSA wildlife media"
-on public.wildlife_media for insert to anon, authenticated
+create policy "Anonymous visitors can publish VSA wildlife media"
+on public.wildlife_media for insert to anon
 with check (
-  char_length(title) between 1 and 100
+  owner_id is null
+  and char_length(title) between 1 and 100
   and char_length(contributor_name) between 2 and 60
   and file_size > 0 and file_size <= 26214400
   and media_kind in ('image','video','audio')
-  and (owner_id is null or owner_id = auth.uid())
 );
+create policy "Signed-in contributors can publish their own VSA wildlife media"
+on public.wildlife_media for insert to authenticated
+with check (
+  owner_id = auth.uid()
+  and char_length(title) between 1 and 100
+  and char_length(contributor_name) between 2 and 60
+  and file_size > 0 and file_size <= 26214400
+  and media_kind in ('image','video','audio')
+);
+
 revoke update, delete on public.wildlife_media from anon, authenticated;
 grant delete on public.wildlife_media to authenticated;
 
@@ -60,9 +70,15 @@ on conflict (id) do update set
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Anyone can upload VSA wildlife media" on storage.objects;
-create policy "Anyone can upload VSA wildlife media"
-on storage.objects for insert to anon, authenticated
+create policy "Anonymous visitors can upload VSA wildlife media"
+on storage.objects for insert to anon
 with check (bucket_id = 'vsa-wildlife');
+create policy "Contributors can upload into their own VSA Wildlife folder"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'vsa-wildlife'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
 
 do $$
 begin
