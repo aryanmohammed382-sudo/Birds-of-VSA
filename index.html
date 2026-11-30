@@ -74,12 +74,95 @@
 #wildlife .wildlife-broken{padding:18px;color:var(--muted);text-align:center}
 @media(max-width:650px){#wildlife .wildlife-fields{grid-template-columns:1fr}#wildlife .wildlife-fields label.identify-wide{grid-column:auto}#wildlife .wildlife-panel{padding:16px}#wildlife .wildlife-upload{min-height:190px;padding:22px 14px}}
 
+
+/* Field-guide redesign · warm paper, forest greens and clear responsive rhythm */
+:root{--bg:#f6f3e9;--ink:#233329;--muted:#68766a;--green:#234d38;--green2:#397452;--line:#dfe3d6;--card:#fffdf7;--pale:#e9efe4;--gold:#c49a58;--paper:#fbf8ef}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+button,input,select,textarea{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.site-header{position:relative;isolation:isolate;overflow:hidden;min-height:340px;padding:clamp(34px,6vw,72px) max(5vw,22px);background:linear-gradient(110deg,#193f30 0%,#285b41 62%,#3b6c4d 100%);color:#fff}
+.header-inner{position:relative;z-index:2;max-width:1160px;margin:auto}
+.brand-kicker,.eyebrow,.starter-label{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.brand-kicker{color:#d9e5d5;margin-bottom:15px}
+.site-header h1{font-size:clamp(42px,7vw,76px);font-weight:500;letter-spacing:-.045em;line-height:1;margin:0 0 16px}
+.site-header p{max-width:650px;font:16px/1.7 system-ui,sans-serif;color:#e4eadf}
+.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
+.hero-actions button{padding:12px 18px;border-radius:999px;font:650 14px system-ui,sans-serif;cursor:pointer}
+.hero-primary{background:#f4ead4;color:#234d38;border:1px solid #f4ead4}
+.hero-secondary{background:transparent;color:#fff;border:1px solid #b9cdbb}
+.hero-note{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;color:#d9e5d5;font:12px system-ui,sans-serif}
+.hero-note i{width:4px;height:4px;border-radius:50%;background:#d0b17b}
+.hero-art{position:absolute;right:5%;top:0;width:min(39vw,470px);height:100%;opacity:.9;pointer-events:none}
+.hero-sun{position:absolute;width:210px;height:210px;border-radius:50%;background:#c9a66d;opacity:.22;right:12%;top:20px}
+.hero-leaf{position:absolute;width:190px;height:78px;border:2px solid #a9c1a0;border-radius:100% 0 100% 0;transform:rotate(-32deg);opacity:.38}
+.leaf-one{right:4%;top:42%}.leaf-two{right:28%;top:66%;transform:rotate(24deg) scale(.8)}
+.hero-bird{position:absolute;right:29%;top:27%;font:120px Georgia,serif;color:#e7d6b5;transform:rotate(-15deg);opacity:.8}
+.wrap{max-width:1200px;padding:24px 24px 70px}
+.section-tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;margin:0 -14px 28px;background:#f6f3e9ed;border-bottom:1px solid #dfe3d6;backdrop-filter:blur(12px)}
+.section-tabs button{display:flex;align-items:center;gap:8px;border:1px solid transparent;background:transparent;color:#435448;padding:11px 14px;border-radius:999px;font:650 13px system-ui,sans-serif;cursor:pointer}
+.section-tabs button span{font-size:10px;letter-spacing:.08em;color:#9a8c70}
+.section-tabs button.active{background:#234d38;color:white}
+.section-tabs button.active span{color:#e5d4ae}
+.welcome-row,.catalog-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:10px 0 22px}
+.welcome-row h2,.catalog-heading h2{font-size:clamp(27px,4vw,38px);font-weight:500;letter-spacing:-.025em;margin:7px 0}
+.welcome-row p,.catalog-heading p{font:14px/1.6 system-ui,sans-serif;color:var(--muted);max-width:560px;margin:0}
+.welcome-stats{display:flex;align-items:baseline;gap:9px;padding:10px 16px;border-left:1px solid var(--line);white-space:nowrap}
+.welcome-stats strong{font-size:38px;font-weight:500;color:var(--green)}
+.welcome-stats span{font:12px system-ui,sans-serif;color:var(--muted)}
+.starter-panel{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(0,1.1fr);gap:25px;align-items:center;padding:22px 25px;margin:22px 0 36px;border:1px solid #d9dfd0;border-radius:18px;background:linear-gradient(115deg,#e9efe4,#f5f0e2)}
+.starter-label{color:#71815e}.starter-copy h3{font-size:24px;font-weight:500;margin:7px 0}.starter-copy p{font:13px/1.6 system-ui,sans-serif;color:var(--muted);margin:0;max-width:470px}
+.starter-actions{display:flex;gap:9px;flex-wrap:wrap}
+.starter-actions button{background:#fffdf7;color:#294c37;border:1px solid #d9dfd0;border-radius:999px;padding:10px 13px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.catalog-heading{margin-bottom:14px}
+.toolbar{grid-template-columns:minmax(0,1fr) 220px;gap:12px;position:static;background:transparent;padding:12px 0;border-bottom:1px solid var(--line)}
+input,select,textarea{border:1px solid #d3d9ce;border-radius:11px;background:#fffdf8;color:var(--ink)}
+.count{font:13px system-ui,sans-serif;color:var(--muted)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:19px}
+.birdcard{background:var(--card);border:1px solid #e2e2d7;border-radius:16px;box-shadow:0 5px 18px #273b2a0b;transition:transform .18s,box-shadow .18s}
+.birdcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px #273b2a14}
+.thumb{height:205px;background:#e8ebdf}
+.thumb img{object-fit:cover;transition:transform .35s}
+.birdcard:hover .thumb img{transform:scale(1.035)}
+.cardbody{padding:17px}
+.cardbody h2{font-size:21px;font-weight:500;letter-spacing:-.015em}
+.cardbody .sci{font:italic 12px system-ui,sans-serif}
+.pill{background:#edf0e5;color:#486344;font:11px system-ui,sans-serif;margin:11px 0}
+.cardbody button,.btn{background:var(--green);border-radius:999px;font:650 13px system-ui,sans-serif;padding:11px 16px}
+.course.active{margin-top:8px}
+.slide{background:var(--card);border:1px solid #e1e1d6;border-radius:18px;box-shadow:0 8px 28px #25392b0b}
+.slide h2{font-weight:500;letter-spacing:-.025em}
+.layout{gap:32px}
+.photo{background:#e8ebdf;border-radius:15px}
+.facts{font:15px/1.75 system-ui,sans-serif}
+.facts h3{font:700 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#55734f;margin-top:20px}
+.callout{background:#f0f2e8;border-left-color:#a18a58}
+.links a{background:#edf0e5;color:#355c3e;border-radius:999px}
+.identify-card,.quiz-panel,.journal-panel,.wildlife-panel{background:var(--card);border-color:#e1e1d6;box-shadow:0 8px 26px #25392b0a}
+.tool-intro h2,.identify-intro h2{font-weight:500;letter-spacing:-.025em}
+.identify-grid label{font-family:system-ui,sans-serif}
+.identify-result{background:#fbf9f1;border-color:#e2e2d7}
+.quiz-options button{background:#fbf9f1;border-color:#e2e2d7}
+.sighting,.wildlife-item{background:#fffdf7;border-color:#e2e2d7}
+@media(max-width:760px){.hero-art{right:-13%;width:60%;opacity:.42}.starter-panel{grid-template-columns:1fr;gap:15px}.welcome-row,.catalog-heading{align-items:flex-start;flex-direction:column}.welcome-stats{border-left:0;padding:0}.section-tabs{position:static;margin:0 0 20px;padding:8px 0}.section-tabs button{padding:9px 11px}.toolbar{grid-template-columns:1fr}.wrap{padding-inline:16px}}
+@media(max-width:480px){.site-header{min-height:370px}.hero-art{top:40px}.hero-note{gap:8px}.section-tabs{gap:4px}.section-tabs button{font-size:12px;padding:8px 10px}.thumb{height:190px}}
+
 </style></head>
 <body>
-<header><h1>Birds of VSA</h1><p>A focused field-identification course covering 35 birds, with two structured learning slides for every species. Learn the most useful visual clues first, then connect them to voice, habitat, behaviour and ecology.</p></header>
+<header class="site-header">
+ <div class="header-inner">
+  <div class="brand-kicker">Vidyashilp Academy · Campus nature guide</div>
+  <h1>Birds of VSA</h1>
+  <p>Slow down, look closer, and discover the birds around you. A friendly field guide for learning to recognise 35 species by sight, sound and behaviour.</p>
+  <div class="hero-actions"><button class="hero-primary" type="button" data-jump="catalog">Explore the birds <span aria-hidden="true">→</span></button><button class="hero-secondary" type="button" data-jump="identify">I spotted a bird</button></div>
+  <div class="hero-note"><span>35 species</span><i></i><span>70 learning slides</span><i></i><span>Made for curious beginners</span></div>
+ </div>
+ <div class="hero-art" aria-hidden="true"><div class="hero-sun"></div><div class="hero-leaf leaf-one"></div><div class="hero-leaf leaf-two"></div><div class="hero-bird">✦</div></div>
+</header>
 <main class="wrap">
-<nav class="section-tabs" aria-label="Bird tools"><button type="button" class="active" data-section="catalog">Bird Catalogue</button><button type="button" data-section="identify">Identify a Bird</button><button type="button" data-section="quiz">Practice Quiz</button><button type="button" data-section="journal">Sightings Journal</button><button type="button" data-section="wildlife">VSA Wildlife</button></nav>
+<nav class="section-tabs" aria-label="Bird tools"><button type="button" class="active" data-section="catalog"><span>01</span> Explore birds</button><button type="button" data-section="identify"><span>02</span> Identify</button><button type="button" data-section="quiz"><span>03</span> Practice</button><button type="button" data-section="journal"><span>04</span> My sightings</button><button type="button" data-section="wildlife"><span>05</span> VSA Wildlife</button></nav>
 <section id="catalog">
+<div class="welcome-row"><div><div class="eyebrow">Your field guide starts here</div><h2>Meet the birds of our campus</h2><p>Start with a few familiar birds, then explore the full collection at your own pace.</p></div><div class="welcome-stats"><strong>35</strong><span>species to discover</span></div></div>
+<div class="starter-panel"><div class="starter-copy"><span class="starter-label">A gentle first step</span><h3>New to birdwatching?</h3><p>Begin with birds that have familiar names and useful visual clues. You don't need to learn everything at once.</p></div><div class="starter-actions"><button type="button" data-starter="Common Myna">Start with the Common Myna</button><button type="button" data-starter="Red-whiskered Bulbul">Meet a bulbul</button><button type="button" data-starter="Purple-rumped Sunbird">Find a tiny sunbird</button></div></div>
+<div class="catalog-heading"><div><div class="eyebrow">The species collection</div><h2>Explore all 35 birds</h2></div><p>Search by common name or scientific name, or narrow the list by family.</p></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Search common or scientific name…"><select id="family"><option value="">All families</option></select></div>
 <div class="count" id="count"></div><div class="count" id="photoAudit">Checking species-photo matches for all 35 birds…</div><div class="grid" id="grid"></div>
 </section>
@@ -242,6 +325,8 @@ if(slideNo===0){$("#slide").innerHTML='<div class="eyebrow">Slide 1 · Visual id
 else{$("#slide").innerHTML='<div class="eyebrow">Slide 2 · Ecology, sound and behaviour</div><h2>'+esc(b.name)+'</h2><div class="sub">'+esc(b.sci)+'</div><div class="layout"><div class="facts"><h3>Habitat and where to watch</h3><p>'+esc(b.habitat)+'</p><h3>Food and feeding</h3><p>'+esc(b.food)+'</p><h3>Nesting and breeding</h3><p>'+esc(b.nest)+'</p></div><div class="facts"><h3>Voice and sound</h3><p>'+esc(b.voice)+'</p><div class="callout"><strong>Listening tip:</strong> Listen for the rhythm, pitch and repetition of the call. Try to connect a sound to a bird you can see; sound alone can be misleading when several species call together.</div><h3>Practice the identification</h3><p>Before moving on, say the bird’s two strongest visual clues aloud, then describe one behaviour or sound that would support your identification.</p><div class="links"><a target="_blank" rel="noopener" href="https://xeno-canto.org/explore?query='+encodeURIComponent(b.name)+'">Listen on Xeno-canto</a><a target="_blank" rel="noopener" href="https://search.macaulaylibrary.org/catalog?taxonCode=&q='+encodeURIComponent(b.name)+'">Macaulay Library media</a></div></div></div>';}
 }
 $("#back").onclick=closeCourse;$("#prev").onclick=()=>{if(slideNo===1)slideNo=0;else if(current>0){current--;slideNo=1;}renderSlide();window.scrollTo(0,0);};$("#next").onclick=()=>{if(slideNo===0)slideNo=1;else if(current<birds.length-1){current++;slideNo=0;}else{closeCourse();return;}renderSlide();window.scrollTo(0,0);};$("#search").addEventListener("input",renderCatalog);$("#family").addEventListener("change",renderCatalog);
+document.querySelectorAll("[data-jump]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.jump;activeBirdTool=target;$("#catalog").style.display=target==="catalog"?"block":"none";$("#identify").hidden=target!=="identify";$("#quiz").hidden=target!=="quiz";$("#journal").hidden=target!=="journal";$("#wildlife").hidden=target!=="wildlife";document.querySelectorAll("[data-section]").forEach(x=>x.classList.toggle("active",x.dataset.section===target));window.scrollTo({top:document.querySelector(".section-tabs").offsetTop,behavior:"smooth"});}));
+document.querySelectorAll("[data-starter]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.starter;$("#search").value=target;$("#family").value="";renderCatalog();const match=birds.findIndex(b=>b.name===target);if(match>=0)openBird(match);}));
 [...new Set(birds.map(b=>b.family))].sort().forEach(f=>{const o=document.createElement("option");o.value=f;o.textContent=f;$("#family").appendChild(o);});
 
 const colourClues={
