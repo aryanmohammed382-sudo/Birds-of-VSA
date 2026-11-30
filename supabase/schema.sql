@@ -20,7 +20,8 @@ create table if not exists public.wildlife_media (
 );
 
 alter table public.wildlife_media enable row level security;
-grant select, insert on public.wildlife_media to anon, authenticated;
+revoke all on table public.wildlife_media from anon, authenticated;
+grant select, insert on table public.wildlife_media to anon, authenticated;
 
 drop policy if exists "Public can view VSA wildlife media" on public.wildlife_media;
 create policy "Public can view VSA wildlife media"
