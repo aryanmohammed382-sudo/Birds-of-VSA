@@ -1,15 +1,16 @@
--- VSA Wildlife shared media catalogue.
--- Run in the Supabase SQL Editor. Storage uploads are performed only by the
--- wildlife-upload Edge Function (service role); visitors cannot write storage directly.
+-- Shared VSA Wildlife gallery schema.
+-- Public visitors can view and immediately publish media.
+-- Public bucket files are world-readable; public uploads are intentionally enabled.
 
 create extension if not exists pgcrypto;
 
 create table if not exists public.wildlife_media (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(title) between 1 and 100),
-  species text not null check (char_length(species) between 1 and 100),
+  species text not null default '' check (char_length(species) <= 100),
   caption text not null default '' check (char_length(caption) <= 500),
   contributor_name text not null check (char_length(contributor_name) between 2 and 60),
+  location text not null default '' check (char_length(location) <= 160),
   media_kind text not null check (media_kind in ('image','video','audio')),
   file_name text not null check (char_length(file_name) between 1 and 180),
   mime_type text not null,
@@ -19,47 +20,48 @@ create table if not exists public.wildlife_media (
 );
 
 alter table public.wildlife_media enable row level security;
+grant select, insert on public.wildlife_media to anon, authenticated;
 
 drop policy if exists "Public can view VSA wildlife media" on public.wildlife_media;
 create policy "Public can view VSA wildlife media"
 on public.wildlife_media for select to anon, authenticated using (true);
 
--- No public INSERT/UPDATE/DELETE policy. Writes go through the Edge Function,
--- which validates the CAPTCHA, content type, file size and upload rate.
-
-create table if not exists public.wildlife_reports (
-  id uuid primary key default gen_random_uuid(),
-  media_id uuid not null references public.wildlife_media(id) on delete cascade,
-  reason text not null check (char_length(reason) between 5 and 300),
-  created_at timestamptz not null default now()
+drop policy if exists "Visitors can publish VSA wildlife media" on public.wildlife_media;
+create policy "Visitors can publish VSA wildlife media"
+on public.wildlife_media for insert to anon, authenticated
+with check (
+  char_length(title) between 1 and 100
+  and char_length(contributor_name) between 2 and 60
+  and file_size > 0 and file_size <= 26214400
+  and media_kind in ('image','video','audio')
 );
-alter table public.wildlife_reports enable row level security;
-
-drop policy if exists "Visitors can report wildlife media" on public.wildlife_reports;
-create policy "Visitors can report wildlife media"
-on public.wildlife_reports for insert to anon, authenticated
-with check (char_length(reason) between 5 and 300);
-
--- Reports are private; only service-role functions/admins can read them.
-revoke all on public.wildlife_reports from anon, authenticated;
-grant insert on public.wildlife_reports to anon, authenticated;
-
--- Public read-only catalogue.
-grant select on public.wildlife_media to anon, authenticated;
-revoke insert, update, delete on public.wildlife_media from anon, authenticated;
+revoke update, delete on public.wildlife_media from anon, authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'vsa-wildlife',
-  'vsa-wildlife',
-  true,
-  26214400,
+  'vsa-wildlife', 'vsa-wildlife', true, 26214400,
   array['image/jpeg','image/png','image/webp','image/gif','image/avif',
-        'video/mp4','video/webm','audio/mpeg','audio/mp4','audio/wav','audio/ogg']
+        'video/mp4','video/webm','video/quicktime',
+        'audio/mpeg','audio/mp4','audio/wav','audio/ogg','audio/aac']
 )
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Deliberately no anon/authenticated storage write policy.
+drop policy if exists "Anyone can upload VSA wildlife media" on storage.objects;
+create policy "Anyone can upload VSA wildlife media"
+on storage.objects for insert to anon, authenticated
+with check (bucket_id = 'vsa-wildlife');
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'wildlife_media'
+  ) then
+    alter publication supabase_realtime add table public.wildlife_media;
+  end if;
+end $$;
