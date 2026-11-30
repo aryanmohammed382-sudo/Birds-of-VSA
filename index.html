@@ -12,11 +12,28 @@
 .tool-intro h2{font-size:clamp(25px,4vw,36px);margin:5px 0}.tool-intro p{color:var(--muted);line-height:1.6;max-width:850px}
 .quiz-question{font-size:clamp(19px,3vw,25px);line-height:1.4;margin:18px 0}.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quiz-options button{background:#f7faf7;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;text-align:left;font:inherit;cursor:pointer}.quiz-options button:disabled{cursor:default;opacity:1}.quiz-options button.correct{border-color:#21834d;background:#e7f5eb}.quiz-options button.wrong{border-color:#b94b4b;background:#fff0f0}.quiz-feedback{margin:15px 0;padding:13px;background:#edf5ef;border-left:4px solid var(--green2);border-radius:8px;line-height:1.55}.tool-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.tool-row input,.tool-row select{max-width:100%}.journal-list{display:grid;gap:10px;margin-top:18px}.sighting{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fbfdfb}.sighting h3{margin:0 0 5px}.sighting small{color:var(--muted)}.sighting p{margin:8px 0}.sighting img{max-width:180px;max-height:130px;object-fit:cover;border-radius:8px;display:block;margin-top:8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
 @media(max-width:650px){.quiz-options{grid-template-columns:1fr}}
+
+/* VSA Wildlife media library */
+.wildlife-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);box-shadow:0 4px 15px #153c2410;margin:8px 0 28px}
+.wildlife-drop{border:2px dashed #8aab96;border-radius:14px;padding:25px;text-align:center;background:#f5faf6;cursor:pointer}
+.wildlife-drop.dragover{background:#e5f3e9;border-color:var(--green2)}
+.wildlife-drop strong{display:block;font-size:18px;margin-bottom:6px}
+.wildlife-fields{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:14px 0}
+.wildlife-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:650}
+.wildlife-fields input,.wildlife-fields select{width:100%;min-width:0}
+.wildlife-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.wildlife-item{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fbfdfb}
+.wildlife-preview{height:190px;background:#e9f0eb;display:grid;place-items:center;overflow:hidden}
+.wildlife-preview img,.wildlife-preview video{width:100%;height:100%;object-fit:contain}
+.wildlife-preview audio{width:90%}
+.wildlife-meta{padding:13px}.wildlife-meta h3{margin:0 0 5px;font-size:17px}.wildlife-meta p{margin:6px 0;color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wildlife-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wildlife-actions button{font-size:13px}
+@media(max-width:650px){.wildlife-fields{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><h1>Birds of VSA</h1><p>A focused field-identification course covering 35 birds, with two structured learning slides for every species. Learn the most useful visual clues first, then connect them to voice, habitat, behaviour and ecology.</p></header>
 <main class="wrap">
-<nav class="section-tabs" aria-label="Bird tools"><button type="button" class="active" data-section="catalog">Bird Catalogue</button><button type="button" data-section="identify">Identify a Bird</button><button type="button" data-section="quiz">Practice Quiz</button><button type="button" data-section="journal">Sightings Journal</button></nav>
+<nav class="section-tabs" aria-label="Bird tools"><button type="button" class="active" data-section="catalog">Bird Catalogue</button><button type="button" data-section="identify">Identify a Bird</button><button type="button" data-section="quiz">Practice Quiz</button><button type="button" data-section="journal">Sightings Journal</button><button type="button" data-section="wildlife">VSA Wildlife</button></nav>
 <section id="catalog">
 <div class="toolbar"><input id="search" type="search" placeholder="Search common or scientific name…"><select id="family"><option value="">All families</option></select></div>
 <div class="count" id="count"></div><div class="count" id="photoAudit">Checking species-photo matches for all 35 birds…</div><div class="grid" id="grid"></div>
@@ -54,6 +71,22 @@
   <div id="sightingPreview"></div>
   <div class="tool-row"><button class="btn" id="saveSighting" type="button">Save observation</button><button class="btn back" id="exportSightings" type="button">Export CSV</button><button class="btn back" id="clearSightings" type="button">Clear journal</button></div>
   <div id="sightingStatus" class="muted" role="status"></div><div id="sightingList" class="journal-list"></div>
+ </div>
+</section>
+
+<section id="wildlife" class="identify-section" hidden>
+ <div class="tool-intro"><div class="eyebrow">Campus nature collection</div><h2>VSA Wildlife</h2><p>A personal media library for wildlife from VSA. Add photographs, videos and audio recordings, with titles, species names and field notes. Your media stays in this browser on this device.</p></div>
+ <div class="wildlife-panel">
+  <div class="wildlife-fields">
+   <label>Media title<input id="wildlifeTitle" type="text" maxlength="100" placeholder="e.g. Purple-rumped Sunbird feeding"></label>
+   <label>Species / subject<input id="wildlifeSpecies" type="text" maxlength="100" placeholder="Bird, mammal, insect, plant…"></label>
+   <label class="identify-wide">Caption / observation notes<input id="wildlifeCaption" type="text" maxlength="500" placeholder="Where it was seen, behaviour, date or other details"></label>
+  </div>
+  <label class="wildlife-drop" id="wildlifeDrop" for="wildlifeFiles"><strong>Add wildlife media</strong><span>Choose or drag in images, videos or audio files. You can select multiple files.</span><br><span class="muted">Supported: JPG, PNG, GIF, WebP, MP4, WebM, MOV, MP3, M4A, WAV, OGG and other browser-supported formats.</span><input id="wildlifeFiles" type="file" accept="image/*,video/*,audio/*" multiple hidden></label>
+  <div class="tool-row"><button class="btn" id="wildlifeSave" type="button">Add to VSA Wildlife</button><button class="btn back" id="wildlifeRefresh" type="button">Refresh library</button></div>
+  <div id="wildlifeStatus" class="muted" role="status" aria-live="polite">Media is saved locally in this browser using device storage. It is not automatically uploaded to GitHub or shared with other visitors.</div>
+  <div class="tool-row"><label for="wildlifeFilter">Show</label><select id="wildlifeFilter"><option value="all">All media</option><option value="image">Images</option><option value="video">Videos</option><option value="audio">Audio</option></select><span id="wildlifeCount" class="muted"></span></div>
+  <div id="wildlifeGrid" class="wildlife-grid"><p class="muted">Loading your media library…</p></div>
  </div>
 </section>
 <section id="course" class="course">
@@ -210,7 +243,7 @@ idFamilies.forEach(v=>$("#idFamily").insertAdjacentHTML("beforeend",'<option>'+e
 $("#idFind").onclick=showIdentifyResults;
 $("#idClear").onclick=()=>{$("#idHabitat").value=$("#idFamily").value=$("#idColour").value=$("#idFeature").value=$("#idSize").value=$("#idMovement").value=$("#idText").value="";$("#identifyResults").innerHTML='<p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p>';};
 let activeBirdTool="catalog";
-document.querySelectorAll("[data-section]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.section;activeBirdTool=target;$("#catalog").style.display=target==="catalog"?"block":"none";$("#identify").hidden=target!=="identify";$("#quiz").hidden=target!=="quiz";$("#journal").hidden=target!=="journal";document.querySelectorAll("[data-section]").forEach(x=>x.classList.toggle("active",x===btn));$("#course").classList.remove("active");window.scrollTo(0,0);}));
+document.querySelectorAll("[data-section]").forEach(btn=>btn.addEventListener("click",()=>{const target=btn.dataset.section;activeBirdTool=target;$("#catalog").style.display=target==="catalog"?"block":"none";$("#identify").hidden=target!=="identify";$("#quiz").hidden=target!=="quiz";$("#journal").hidden=target!=="journal";$("#wildlife").hidden=target!=="wildlife";document.querySelectorAll("[data-section]").forEach(x=>x.classList.toggle("active",x===btn));$("#course").classList.remove("active");window.scrollTo(0,0);}));
 
 
 /* Practice quiz: questions and explanations are generated only from the course's own species facts. */
@@ -241,5 +274,19 @@ $("#saveSighting").onclick=()=>{const id=$("#sightingSpecies").value;if(!id){$("
 $("#exportSightings").onclick=()=>{const items=getSightings();if(!items.length){$("#sightingStatus").textContent="There are no observations to export.";return;}const rows=[["Species","Date","Time","Location","Notes"],...items.map(x=>[x.species,x.date,x.time,x.location,x.notes])],csv=rows.map(r=>r.map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="vsa-bird-sightings.csv";a.click();URL.revokeObjectURL(url);$("#sightingStatus").textContent="CSV export prepared. Photographs are not included in the CSV.";};
 $("#clearSightings").onclick=()=>{if(confirm("Delete all locally saved sightings from this browser?")){localStorage.removeItem(SIGHTING_KEY);renderSightings();$("#sightingStatus").textContent="Journal cleared.";}};renderSightings();
 
+
+/* VSA Wildlife: private, persistent browser-side media library (IndexedDB). */
+const WILDLIFE_DB="vsa_wildlife_media_v1",WILDLIFE_STORE="media";let wildlifeDb=null,wildlifeUrls=[];
+function openWildlifeDb(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("This browser does not support local media storage."));return;}const req=indexedDB.open(WILDLIFE_DB,1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(WILDLIFE_STORE))db.createObjectStore(WILDLIFE_STORE,{keyPath:"id"});};req.onsuccess=()=>{wildlifeDb=req.result;resolve(wildlifeDb);};req.onerror=()=>reject(req.error||new Error("Could not open local media storage."));});}
+function wildlifeTransaction(mode,work){return new Promise((resolve,reject)=>{const tx=wildlifeDb.transaction(WILDLIFE_STORE,mode),store=tx.objectStore(WILDLIFE_STORE);let result;try{result=work(store);}catch(e){reject(e);return;}tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||new Error("Media storage failed."));tx.onabort=()=>reject(tx.error||new Error("Media storage was interrupted."));});}
+function wildlifeAll(){return new Promise((resolve,reject)=>{const req=wildlifeDb.transaction(WILDLIFE_STORE,"readonly").objectStore(WILDLIFE_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+function clearWildlifeUrls(){wildlifeUrls.forEach(URL.revokeObjectURL);wildlifeUrls=[];}
+function wildlifeEscape(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function renderWildlife(){try{await openWildlifeDb();const all=(await wildlifeAll()).sort((a,b)=>b.created-a.created),filter=$("#wildlifeFilter").value,items=all.filter(x=>filter==="all"||x.kind===filter);clearWildlifeUrls();$("#wildlifeCount").textContent=all.length+" item"+(all.length===1?"":"s")+" saved";$("#wildlifeGrid").innerHTML=items.length?items.map(x=>{const url=URL.createObjectURL(x.blob);wildlifeUrls.push(url);let media=x.kind==="image"?'<img src="'+url+'" alt="'+wildlifeEscape(x.title)+'">':x.kind==="video"?'<video src="'+url+'" controls preload="metadata"></video>':'<audio src="'+url+'" controls preload="metadata"></audio>';return '<article class="wildlife-item" data-wildlife-id="'+wildlifeEscape(x.id)+'"><div class="wildlife-preview">'+media+'</div><div class="wildlife-meta"><h3>'+wildlifeEscape(x.title||x.fileName)+'</h3>'+(x.species?'<p><strong>Subject:</strong> '+wildlifeEscape(x.species)+'</p>':'')+(x.caption?'<p>'+wildlifeEscape(x.caption)+'</p>':'')+'<p>'+x.kind.toUpperCase()+' · '+wildlifeEscape(x.fileName)+'</p><div class="wildlife-actions"><button class="btn back" type="button" data-wildlife-delete="'+wildlifeEscape(x.id)+'">Delete</button></div></div></article>';}).join(""):'<p class="muted">No media here yet. Add your first wildlife photo, video or audio recording above.</p>';document.querySelectorAll("[data-wildlife-delete]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this media item from this browser?"))return;await wildlifeTransaction("readwrite",store=>store.delete(b.dataset.wildlifeDelete));$("#wildlifeStatus").textContent="Media item deleted from this browser.";renderWildlife();});}catch(e){$("#wildlifeStatus").textContent="Could not load the media library: "+e.message;}}
+async function saveWildlife(){const files=Array.from($("#wildlifeFiles").files||[]);if(!files.length){$("#wildlifeStatus").textContent="Choose at least one image, video or audio file first.";return;}try{await openWildlifeDb();let added=0;for(const file of files){const kind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"";if(!kind)continue;const item={id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),kind,blob:file,fileName:file.name,title:$("#wildlifeTitle").value.trim()||file.name,species:$("#wildlifeSpecies").value.trim(),caption:$("#wildlifeCaption").value.trim(),created:Date.now()};await wildlifeTransaction("readwrite",store=>store.put(item));added++;}$("#wildlifeFiles").value="";$("#wildlifeTitle").value=$("#wildlifeSpecies").value=$("#wildlifeCaption").value="";$("#wildlifeStatus").textContent=added+" media file"+(added===1?"":"s")+" added to your local VSA Wildlife library.";await renderWildlife();}catch(e){$("#wildlifeStatus").textContent="Could not save media. Your browser may be out of storage space or may block local storage: "+e.message;}}
+$("#wildlifeSave").onclick=saveWildlife;$("#wildlifeRefresh").onclick=renderWildlife;$("#wildlifeFilter").onchange=renderWildlife;
+const wildlifeDrop=$("#wildlifeDrop");wildlifeDrop.addEventListener("dragover",e=>{e.preventDefault();wildlifeDrop.classList.add("dragover");});wildlifeDrop.addEventListener("dragleave",()=>wildlifeDrop.classList.remove("dragover"));wildlifeDrop.addEventListener("drop",e=>{e.preventDefault();wildlifeDrop.classList.remove("dragover");const accepted=Array.from(e.dataTransfer.files||[]).filter(f=>/^(image|video|audio)\//.test(f.type));if(!accepted.length){$("#wildlifeStatus").textContent="Drop image, video or audio files here.";return;}const dt=new DataTransfer();accepted.forEach(f=>dt.items.add(f));$("#wildlifeFiles").files=dt.files;$("#wildlifeStatus").textContent=accepted.length+" file(s) ready. Add them to the library when ready.";});
+
+renderWildlife();
 renderCatalog();
 </script></body></html>
