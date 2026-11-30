@@ -29,6 +29,17 @@
 .wildlife-meta{padding:13px}.wildlife-meta h3{margin:0 0 5px;font-size:17px}.wildlife-meta p{margin:6px 0;color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .wildlife-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.wildlife-actions button{font-size:13px}
 @media(max-width:650px){.wildlife-fields{grid-template-columns:1fr}}
+
+/* Beginner-friendly identification guidance */
+#identify .identify-card{max-width:980px;margin-inline:auto}
+#identify .identify-intro{max-width:980px;margin:12px auto 18px}
+#identify .identify-grid label{background:#fbfdfb;border:1px solid var(--line);border-radius:12px;padding:13px}
+#identify .identify-grid label>span{font-weight:750;color:var(--ink)}
+#identify .identify-grid label small{font-weight:400}
+#identify details summary:hover{text-decoration:underline}
+#identify .identify-actions .btn{padding:12px 17px}
+#identify .identify-result{background:#fff}
+#identify .identify-result h3{color:var(--green)}
 </style></head>
 <body>
 <header><h1>Birds of VSA</h1><p>A focused field-identification course covering 35 birds, with two structured learning slides for every species. Learn the most useful visual clues first, then connect them to voice, habitat, behaviour and ecology.</p></header>
@@ -39,17 +50,22 @@
 <div class="count" id="count"></div><div class="count" id="photoAudit">Checking species-photo matches for all 35 birds…</div><div class="grid" id="grid"></div>
 </section>
 <section id="identify" class="identify-section" hidden>
-<div class="identify-intro"><div class="eyebrow">Field identification tool</div><h2>Identify a Bird</h2><p>Choose the clues you actually observed. Leave anything uncertain blank. Results are possible matches from the 35 VSA course species, not automatic photo or sound recognition.</p></div>
+<div class="identify-intro"><div class="eyebrow">Beginner-friendly field guide</div><h2>Let’s identify your bird</h2><p>You do not need to know bird families or scientific names. Just choose what you remember seeing. It is completely fine to leave a question as “Not sure”.</p></div>
 <div class="identify-card">
-<div class="identify-grid">
-<label>Where did you see it?<select id="idHabitat"><option value="">Any habitat</option></select></label>
-<label>Bird family (if known)<select id="idFamily"><option value="">Any family</option></select></label><label>Approximate size<select id="idSize"><option value="">Not sure</option><option value="sunbird">About the size of a sunbird (10–12 cm)</option><option value="bulbul">About the size of a bulbul (18–21 cm)</option><option value="myna">About the size of a myna (23–25 cm)</option><option value="pigeon">About the size of a pigeon (30–33 cm)</option><option value="kite">About the size of a kite (50–65 cm)</option><option value="eagle">About the size of an eagle (65–85 cm)</option></select></label><label>Flight / movement<select id="idMovement"><option value="">Not sure</option><option value="soar">Soars / glides</option><option value="hover">Hovers</option><option value="water">Swims / wades / dives</option><option value="aerial">Catches insects in flight</option><option value="ground">Feeds mostly on the ground</option></select></label>
-<label>Main colour<select id="idColour"><option value="">Not sure</option><option>Black / dark</option><option>White / pale</option><option>Brown / rufous</option><option>Green</option><option>Yellow</option><option>Blue</option><option>Grey</option><option>Red / orange</option></select></label>
-<label>Distinctive feature<select id="idFeature"><option value="">Not sure</option><option>Long tail</option><option>Forked tail</option><option>Long legs</option><option>Long bill</option><option>Hooked bill</option><option>Crest</option><option>Eye-ring / eyebrow</option><option>White wing patch</option><option>Spotted or barred plumage</option><option>Hovers in place</option><option>Swims / wades</option><option>Perches upright</option></select></label>
-<label class="identify-wide">Name clue (optional)<input id="idText" type="search" placeholder="Search common name, scientific name or a clue"></label>
-</div>
-<div class="identify-actions"><button type="button" class="btn" id="idFind">Find possible matches</button><button type="button" class="btn back" id="idClear">Clear filters</button></div>
-<div id="identifyResults" class="identify-results" aria-live="polite"><p>Select one or more clues, then choose <strong>Find possible matches</strong>.</p></div>
+ <div class="callout"><strong>Quick tip:</strong> Start with the bird’s size, colour and behaviour. You do not need to answer every question. A few good clues are more useful than guesses.</div>
+ <div class="identify-grid">
+  <label><span>1. Where did you see the bird?</span><select id="idHabitat"><option value="">Not sure / anywhere</option></select><small class="muted">For example: garden, open field, lake or marsh.</small></label>
+  <label><span>2. How big was it?</span><select id="idSize"><option value="">Not sure</option><option value="sunbird">Tiny — around a sunbird</option><option value="bulbul">Small — around a bulbul</option><option value="myna">Medium — around a myna</option><option value="pigeon">Pigeon-sized</option><option value="kite">Large — around a kite</option><option value="eagle">Very large — around an eagle</option></select><small class="muted">Compare it with a familiar bird, not an exact measurement.</small></label>
+  <label><span>3. What was its main colour?</span><select id="idColour"><option value="">Not sure</option><option>Black / dark</option><option>White / pale</option><option>Brown / rufous</option><option>Green</option><option>Yellow</option><option>Blue</option><option>Grey</option><option>Red / orange</option></select><small class="muted">Choose the most noticeable colour, not every colour.</small></label>
+  <label><span>4. What was it doing?</span><select id="idMovement"><option value="">Not sure</option><option value="soar">Gliding high in the air</option><option value="hover">Staying in one place in the air</option><option value="water">Swimming, wading or diving</option><option value="aerial">Catching insects while flying</option><option value="ground">Walking or feeding on the ground</option></select><small class="muted">Think about the main action you noticed.</small></label>
+  <label class="identify-wide"><span>5. Did you notice a special feature? (Optional)</span><select id="idFeature"><option value="">Not sure / none noticed</option><option>Long tail</option><option>Forked tail</option><option>Long legs</option><option>Long bill</option><option>Hooked bill</option><option>Crest</option><option>Eye-ring / eyebrow</option><option>White wing patch</option><option>Spotted or barred plumage</option><option>Hovers in place</option><option>Swims / wades</option><option>Perches upright</option></select><small class="muted">Examples: a crest on its head, a forked tail or a white patch on its wing.</small></label>
+ </div>
+ <details style="margin:18px 0"><summary style="cursor:pointer;font-weight:700;color:var(--green)">I know a little more (optional advanced clues)</summary><div class="identify-grid" style="margin-top:14px">
+  <label>Bird family (only if you know it)<select id="idFamily"><option value="">Not sure</option></select><small class="muted">You can safely leave this blank.</small></label>
+  <label class="identify-wide">Any name or other clue?<input id="idText" type="search" placeholder="e.g. black shoulder patch, yellow belly, wagtail"><small class="muted">Try a simple word you remember. You do not need the scientific name.</small></label>
+ </div></details>
+ <div class="identify-actions"><button type="button" class="btn" id="idFind">Show birds that might match</button><button type="button" class="btn back" id="idClear">Start again</button></div>
+ <div id="identifyResults" class="identify-results" aria-live="polite"><p>Your possible matches will appear here. Start with just one or two clues if you are unsure.</p></div>
 </div>
 </section>
 
