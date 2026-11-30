@@ -16,12 +16,14 @@ create table if not exists public.wildlife_media (
   mime_type text not null,
   file_size bigint not null check (file_size > 0 and file_size <= 26214400),
   storage_path text not null unique,
+  owner_id uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
 alter table public.wildlife_media enable row level security;
 revoke all on table public.wildlife_media from anon, authenticated;
 grant select, insert on table public.wildlife_media to anon, authenticated;
+grant delete on table public.wildlife_media to authenticated;
 
 drop policy if exists "Public can view VSA wildlife media" on public.wildlife_media;
 create policy "Public can view VSA wildlife media"
@@ -35,8 +37,15 @@ with check (
   and char_length(contributor_name) between 2 and 60
   and file_size > 0 and file_size <= 26214400
   and media_kind in ('image','video','audio')
+  and (owner_id is null or owner_id = auth.uid())
 );
 revoke update, delete on public.wildlife_media from anon, authenticated;
+grant delete on public.wildlife_media to authenticated;
+
+drop policy if exists "Contributors can delete their own VSA wildlife media" on public.wildlife_media;
+create policy "Contributors can delete their own VSA wildlife media"
+on public.wildlife_media for delete to authenticated
+using (owner_id = auth.uid());
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -66,3 +75,12 @@ begin
     alter publication supabase_realtime add table public.wildlife_media;
   end if;
 end $$;
+
+
+drop policy if exists "Owners can delete their own VSA wildlife files" on storage.objects;
+create policy "Owners can delete their own VSA wildlife files"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'vsa-wildlife'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
