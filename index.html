@@ -226,6 +226,13 @@ input,select,textarea{border:1px solid #d3d9ce;border-radius:11px;background:#ff
    <small>Images · JPG, PNG, WebP, GIF, AVIF · Video · MP4, WebM, MOV · Audio · MP3, M4A, WAV, OGG, AAC</small>
   </div>
   <div id="wildlifePending" class="wildlife-pending" hidden></div>
+  <div class="wildlife-migration" style="margin:18px 0;padding:16px;border:1px solid var(--line,#ccc);border-radius:12px">
+   <h3>Transfer your previously saved media</h3>
+   <p>If you used the old device-only VSA Wildlife library in this browser, you can copy those files into the shared gallery. Your original local copies will be kept.</p>
+   <label>Contributor name for imported items<input id="wildlifeMigrationContributor" type="text" maxlength="60" placeholder="Your name"></label>
+   <div class="wildlife-actions-row"><button class="btn back" id="wildlifeScanLocal" type="button">Find saved media on this device</button><button class="btn" id="wildlifeMigrateLocal" type="button" disabled>Transfer to shared gallery</button></div>
+   <div id="wildlifeMigrationStatus" class="muted" role="status" aria-live="polite">Scan this browser to see whether your old local media is still available.</div>
+  </div>
   <div class="wildlife-actions-row"><button class="btn" id="wildlifeSave" type="button">Publish to shared gallery</button><button class="btn back" id="wildlifeRefresh" type="button">Refresh gallery</button></div>
   <div id="wildlifeStatus" class="muted" role="status" aria-live="polite">Uploads are published immediately to the shared public gallery. Please only upload media you have permission to share.</div>
   <div class="tool-row wildlife-filter-row"><label for="wildlifeFilter">Show</label><select id="wildlifeFilter"><option value="all">All media</option><option value="image">Images</option><option value="video">Videos</option><option value="audio">Audio</option></select><input id="wildlifeSearch" type="search" placeholder="Search species, contributor or location" aria-label="Search the wildlife gallery"><span id="wildlifeCount" class="muted"></span></div>
@@ -421,6 +428,101 @@ $("#exportSightings").onclick=()=>{const items=getSightings();if(!items.length){
 $("#clearSightings").onclick=()=>{if(confirm("Delete all locally saved sightings from this browser?")){localStorage.removeItem(SIGHTING_KEY);renderSightings();$("#sightingStatus").textContent="Journal cleared.";}};renderSightings();
 
 
+/* One-time migration from the previous IndexedDB-only VSA Wildlife library. */
+const LEGACY_WILDLIFE_DB="vsa_wildlife_media_v1",LEGACY_WILDLIFE_STORE="media";
+let legacyWildlifeItems=[];
+function openLegacyWildlifeDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error("This browser does not support IndexedDB."));return;}
+  const req=indexedDB.open(LEGACY_WILDLIFE_DB);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error("Could not open the old local media database."));
+  req.onblocked=()=>reject(new Error("The old media database is busy. Close other copies of the site and retry."));
+ });
+}
+async function scanLegacyWildlife(){
+ const status=$("#wildlifeMigrationStatus"),scan=$("#wildlifeScanLocal"),transfer=$("#wildlifeMigrateLocal");
+ scan.disabled=true;transfer.disabled=true;status.textContent="Checking this browser's saved media…";
+ try{
+  const db=await openLegacyWildlifeDb();
+  if(!db.objectStoreNames.contains(LEGACY_WILDLIFE_STORE)){
+   db.close();legacyWildlifeItems=[];status.textContent="No old VSA Wildlife media database was found in this browser. Make sure you are using the same browser and website address where you originally saved the files.";return;
+  }
+  const items=await new Promise((resolve,reject)=>{
+   const req=db.transaction(LEGACY_WILDLIFE_STORE,"readonly").objectStore(LEGACY_WILDLIFE_STORE).getAll();
+   req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error||new Error("Could not read local media."));
+  });
+  db.close();
+  legacyWildlifeItems=items.filter(x=>x&&x.blob instanceof Blob);
+  const total=legacyWildlifeItems.reduce((n,x)=>n+x.blob.size,0);
+  status.textContent=legacyWildlifeItems.length
+   ?legacyWildlifeItems.length+" saved file(s) found ("+(total/1048576).toFixed(1)+" MB). The transfer makes shared copies and will not delete your local originals."
+   :"The old database exists, but it contains no readable media files.";
+  transfer.disabled=!legacyWildlifeItems.length;
+ }catch(e){legacyWildlifeItems=[];status.textContent="Could not scan local media: "+(e.message||"Unknown error");}
+ finally{scan.disabled=false;}
+}
+function legacyMediaAllowed(item){
+ const type=(item.blob.type||"").toLowerCase(),name=(item.fileName||"").toLowerCase();
+ const kind=item.kind||wildlifeKind(item.blob);
+ const rules={
+  image:["image/jpeg","image/png","image/webp","image/gif","image/avif"],
+  video:["video/mp4","video/webm","video/quicktime"],
+  audio:["audio/mpeg","audio/mp4","audio/wav","audio/x-wav","audio/ogg","audio/aac"]
+ };
+ const extOK={
+  image:/\.(jpe?g|png|webp|gif|avif)$/i.test(name),
+  video:/\.(mp4|webm|mov)$/i.test(name),
+  audio:/\.(mp3|m4a|wav|ogg|aac)$/i.test(name)
+ };
+ return !!rules[kind]&&item.blob.size>0&&item.blob.size<=26214400&&
+  (rules[kind].includes(type)||(!type&&extOK[kind]));
+}
+async function migrateLegacyWildlife(){
+ const contributor=$("#wildlifeMigrationContributor").value.trim(),status=$("#wildlifeMigrationStatus"),button=$("#wildlifeMigrateLocal"),scan=$("#wildlifeScanLocal");
+ if(contributor.length<2){status.textContent="Enter a contributor name (at least 2 characters) first.";return;}
+ if(!legacyWildlifeItems.length){status.textContent="Scan for saved media first.";return;}
+ button.disabled=true;scan.disabled=true;
+ let copied=0,skipped=0,failed=0;
+ try{
+  for(let n=0;n<legacyWildlifeItems.length;n++){
+   const item=legacyWildlifeItems[n],kind=item.kind||wildlifeKind(item.blob);
+   const name=(item.fileName||"legacy-media").slice(0,180);
+   status.textContent="Transferring "+(n+1)+" of "+legacyWildlifeItems.length+": "+name;
+   if(!legacyMediaAllowed(item)){skipped++;continue;}
+   const legacyId=String(item.id||("item-"+n)).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80)||("item-"+n);
+   const ext=(name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10)||"file";
+   const path="legacy-imports/"+legacyId+"."+ext;
+   const {data:existing,error:lookupError}=await wildlifeSupabase.from("wildlife_media").select("id").eq("storage_path",path).maybeSingle();
+   if(lookupError)throw lookupError;
+   if(existing){skipped++;continue;}
+   const mime=item.blob.type||({image:"image/jpeg",video:"video/mp4",audio:"audio/mpeg"}[kind]);
+   const {error:uploadError}=await wildlifeSupabase.storage.from(WILDLIFE_BUCKET).upload(path,item.blob,{contentType:mime,upsert:true,cacheControl:"3600"});
+   if(uploadError){failed++;continue;}
+   const created=item.created?new Date(item.created).toISOString():new Date().toISOString();
+   const {error:insertError}=await wildlifeSupabase.from("wildlife_media").insert({
+    title:String(item.title||name).slice(0,100)||name,
+    species:String(item.species||"").slice(0,100),
+    caption:String(item.caption||"").slice(0,500),
+    contributor_name:contributor,
+    location:"",
+    media_kind:kind,
+    file_name:name,
+    mime_type:mime,
+    file_size:item.blob.size,
+    storage_path:path,
+    created_at:created
+   });
+   if(insertError){failed++;continue;}
+   copied++;
+  }
+  status.textContent="Transfer finished: "+copied+" copied to the shared gallery, "+skipped+" skipped (unsupported, oversized or already transferred), "+failed+" failed. Your original local files remain untouched.";
+  await renderWildlife();
+ }catch(e){status.textContent="Transfer stopped after "+copied+" successful file(s): "+(e.message||"Unknown error")+". You can safely run it again; already transferred files will be skipped.";}
+ finally{button.disabled=false;scan.disabled=false;}
+}
+$("#wildlifeScanLocal").onclick=scanLegacyWildlife;
+$("#wildlifeMigrateLocal").onclick=migrateLegacyWildlife;
 /* VSA Wildlife: shared Supabase-backed public media archive. */
 const WILDLIFE_BUCKET="vsa-wildlife";
 const wildlifeSupabase=window.supabase.createClient("https://hbsephmjapngvamrktol.supabase.co","sb_publishable_DyHdrtSb4WpiaPjqv_pbCg_UGvGU_vQ");
