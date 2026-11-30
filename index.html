@@ -462,21 +462,22 @@ async function scanLegacyWildlife(){
  }catch(e){legacyWildlifeItems=[];status.textContent="Could not scan local media: "+(e.message||"Unknown error");}
  finally{scan.disabled=false;}
 }
-function legacyMediaAllowed(item){
- const type=(item.blob.type||"").toLowerCase(),name=(item.fileName||"").toLowerCase();
- const kind=item.kind||wildlifeKind(item.blob);
- const rules={
+function legacyMediaDetails(item){
+ const name=(item.fileName||"").toLowerCase(),type=(item.blob.type||"").toLowerCase();
+ const ext=(name.split(".").pop()||"").toLowerCase();
+ const byExt={
+  jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",avif:"image/avif",
+  mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",
+  mp3:"audio/mpeg",m4a:"audio/mp4",wav:"audio/wav",ogg:"audio/ogg",aac:"audio/aac"
+ };
+ const mime=byExt[ext]||type;
+ const kind=item.kind|| (mime.startsWith("image/")?"image":mime.startsWith("video/")?"video":mime.startsWith("audio/")?"audio":"");
+ const allowed={
   image:["image/jpeg","image/png","image/webp","image/gif","image/avif"],
   video:["video/mp4","video/webm","video/quicktime"],
-  audio:["audio/mpeg","audio/mp4","audio/wav","audio/x-wav","audio/ogg","audio/aac"]
+  audio:["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/aac"]
  };
- const extOK={
-  image:/\.(jpe?g|png|webp|gif|avif)$/i.test(name),
-  video:/\.(mp4|webm|mov)$/i.test(name),
-  audio:/\.(mp3|m4a|wav|ogg|aac)$/i.test(name)
- };
- return !!rules[kind]&&item.blob.size>0&&item.blob.size<=26214400&&
-  (rules[kind].includes(type)||(!type&&extOK[kind]));
+ return allowed[kind]&&allowed[kind].includes(mime)&&item.blob.size>0&&item.blob.size<=26214400?{kind,mime}:null;
 }
 async function migrateLegacyWildlife(){
  const contributor=$("#wildlifeMigrationContributor").value.trim(),status=$("#wildlifeMigrationStatus"),button=$("#wildlifeMigrateLocal"),scan=$("#wildlifeScanLocal");
@@ -486,17 +487,18 @@ async function migrateLegacyWildlife(){
  let copied=0,skipped=0,failed=0;
  try{
   for(let n=0;n<legacyWildlifeItems.length;n++){
-   const item=legacyWildlifeItems[n],kind=item.kind||wildlifeKind(item.blob);
+   const item=legacyWildlifeItems[n],details=legacyMediaDetails(item);
    const name=(item.fileName||"legacy-media").slice(0,180);
+   if(!details){skipped++;continue;}
+   const kind=details.kind;
    status.textContent="Transferring "+(n+1)+" of "+legacyWildlifeItems.length+": "+name;
-   if(!legacyMediaAllowed(item)){skipped++;continue;}
    const legacyId=String(item.id||("item-"+n)).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,80)||("item-"+n);
    const ext=(name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,10)||"file";
    const path="legacy-imports/"+legacyId+"."+ext;
    const {data:existing,error:lookupError}=await wildlifeSupabase.from("wildlife_media").select("id").eq("storage_path",path).maybeSingle();
    if(lookupError)throw lookupError;
    if(existing){skipped++;continue;}
-   const mime=item.blob.type||({image:"image/jpeg",video:"video/mp4",audio:"audio/mpeg"}[kind]);
+   const mime=details.mime;
    const {error:uploadError}=await wildlifeSupabase.storage.from(WILDLIFE_BUCKET).upload(path,item.blob,{contentType:mime,upsert:true,cacheControl:"3600"});
    if(uploadError){failed++;continue;}
    const created=item.created?new Date(item.created).toISOString():new Date().toISOString();
