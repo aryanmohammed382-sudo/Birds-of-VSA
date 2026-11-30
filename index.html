@@ -304,7 +304,7 @@ input,select,textarea{border:1px solid #d3d9ce;border-radius:11px;background:#ff
    <small>Images · JPG, PNG, WebP, GIF, AVIF · Video · MP4, WebM, MOV · Audio · MP3, M4A, WAV, OGG, AAC</small>
   </div>
   <div id="wildlifePending" class="wildlife-pending" hidden></div>
-  <div class="wildlife-actions-row"><button class="btn" id="wildlifeSave" type="button" hidden>Upload selected files</button><button class="btn back" id="wildlifeRefresh" type="button">Refresh gallery</button></div>
+  <div class="wildlife-actions-row"><button class="btn back" id="wildlifeRefresh" type="button">Refresh gallery</button></div>
   <div id="wildlifeStatus" class="muted" role="status" aria-live="polite">Uploads are published immediately to the shared public gallery. Please only upload media you have permission to share.</div>
   <div class="tool-row wildlife-filter-row"><label for="wildlifeFilter">Show</label><select id="wildlifeFilter"><option value="all">All media</option><option value="image">Images</option><option value="video">Videos</option><option value="audio">Audio</option></select><input id="wildlifeSearch" type="search" placeholder="Search species, contributor or location" aria-label="Search the wildlife gallery"><span id="wildlifeCount" class="muted"></span></div>
   <div id="wildlifeGrid" class="wildlife-grid"><p class="muted">Loading the shared wildlife gallery…</p></div>
@@ -540,7 +540,7 @@ async function renderWildlife(){
  try{
   let all=[],from=0;
   while(true){
-   let query=wildlifeSupabase.from("wildlife_media").select("id,title,species,caption,contributor_name,location,media_kind,file_name,mime_type,file_size,storage_path,created_at").order("created_at",{ascending:false}).range(from,from+499);
+   let query=wildlifeSupabase.from("wildlife_media").select("id,title,species,caption,contributor_name,location,media_kind,file_name,mime_type,file_size,storage_path,owner_id,created_at").order("created_at",{ascending:false}).range(from,from+499);
    if(filter!=="all")query=query.eq("media_kind",filter);
    const {data,error}=await query;if(error)throw error;
    const batch=data||[];all.push(...batch);
