@@ -454,11 +454,17 @@ async function renderWildlife(){
  const grid=$("#wildlifeGrid"),filter=$("#wildlifeFilter").value,q=$("#wildlifeSearch").value.trim().toLowerCase();
  grid.innerHTML='<p class="muted">Loading shared media…</p>';
  try{
-  let query=wildlifeSupabase.from("wildlife_media").select("id,title,species,caption,contributor_name,location,media_kind,file_name,mime_type,file_size,storage_path,created_at").order("created_at",{ascending:false}).limit(500);
-  if(filter!=="all")query=query.eq("media_kind",filter);
-  const {data,error}=await query;if(error)throw error;
-  const items=(data||[]).filter(x=>!q||[x.title,x.species,x.caption,x.contributor_name,x.location,x.file_name].join(" ").toLowerCase().includes(q));
-  $("#wildlifeCount").textContent=(data||[]).length+" shared item"+((data||[]).length===1?"":"s")+(q?" · "+items.length+" match"+(items.length===1?"":"es"):"");
+  let all=[],from=0;
+  while(true){
+   let query=wildlifeSupabase.from("wildlife_media").select("id,title,species,caption,contributor_name,location,media_kind,file_name,mime_type,file_size,storage_path,created_at").order("created_at",{ascending:false}).range(from,from+499);
+   if(filter!=="all")query=query.eq("media_kind",filter);
+   const {data,error}=await query;if(error)throw error;
+   const batch=data||[];all.push(...batch);
+   if(batch.length<500)break;
+   from+=500;
+  }
+  const items=all.filter(x=>!q||[x.title,x.species,x.caption,x.contributor_name,x.location,x.file_name].join(" ").toLowerCase().includes(q));
+  $("#wildlifeCount").textContent=all.length+" shared item"+(all.length===1?"":"s")+(q?" · "+items.length+" match"+(items.length===1?"":"es"):"");
   grid.innerHTML=items.length?items.map(x=>{
    const url=wildlifePublicUrl(x.storage_path),title=wildlifeEscape(x.title||x.file_name||"Untitled media");
    const media=x.media_kind==="image"
