@@ -360,11 +360,11 @@ const rows = [
 const birds=rows.map((r,i)=>({id:i+1,name:r[0],sci:r[1],family:r[2],habitat:r[3],look:r[4],compare:r[5],food:r[6],nest:r[7],voice:r[8]}));
 
 const habitatGroups={
-"Bushes of VSA":new Set(["Blyth's Reed Warbler","Taiga Flycatcher","Red-vented Bulbul","Red-whiskered Bulbul","White-browed Bulbul","Oriental White-eye","Grey Wagtail","White-browed Wagtail","Oriental Magpie-Robin"]),
-"Skies of VSA":new Set(["Black Kite","Brahminy Kite","Greater Spotted Eagle","Western Marsh Harrier","Barn Swallow","Eastern Red-rumped Swallow","Little Swift","Asian Alpine Swift","Shikra"]),
-"Trees of VSA":new Set(["White-cheeked Barbet","Purple-rumped Sunbird","Purple Sunbird","Black Drongo","Ashy Drongo","Indian Golden Oriole","Common Hawk-Cuckoo","Common Myna","Jungle Myna","Spotted Dove"]),
-"Grasslands & Open Ground of VSA":new Set(["Grey Wagtail","White-browed Wagtail","Taiga Flycatcher"]),
-"Wetlands & Lake Edge of VSA":new Set(["Black-headed Ibis","Glossy Ibis","Little Cormorant","Indian Cormorant","Great Cormorant"])
+"Bushes of VSA":new Set(["Blyth's Reed Warbler","Taiga Flycatcher","Red-vented Bulbul","Red-whiskered Bulbul","White-browed Bulbul","Oriental White-eye"]),
+"Skies of VSA":new Set(["Black-winged Kite","Black Kite","Brahminy Kite","Greater Spotted Eagle","Western Marsh Harrier","Barn Swallow","Eastern Red-rumped Swallow","Little Swift","Asian Alpine Swift","Shikra"]),
+"Trees of VSA":new Set(["White-cheeked Barbet","Purple-rumped Sunbird","Purple Sunbird","Black Drongo","Ashy Drongo","Indian Golden Oriole","Common Hawk-Cuckoo","Eastern Barn Owl"]),
+"Grasslands & Open Ground of VSA":new Set(["White-browed Wagtail","Oriental Magpie-Robin","Spotted Dove","Common Myna","Jungle Myna"]),
+"Wetlands & Lake Edge of VSA":new Set(["Black-headed Ibis","Glossy Ibis","Little Cormorant","Indian Cormorant","Great Cormorant","Grey Wagtail","Brahminy Kite"])
 };
 const habitatDescriptions={
 "Bushes of VSA":"Look carefully through hedges, dense shrubs and undergrowth for small birds, warblers, bulbuls and quiet movement.",
@@ -381,7 +381,7 @@ function habitatGroup(b){
  return "Trees of VSA";
 }
 birds.forEach(b=>b.zone=habitatGroup(b));
-const winterVisitors=new Set(["Blyth's Reed Warbler","Taiga Flycatcher","Grey Wagtail","Green Sandpiper","Rosy Starling","Western Marsh Harrier","Booted Eagle","Pied Cuckoo","Paddyfield Warbler","Booted Warbler","Siberian Stonechat","Western Yellow Wagtail","Indian Pitta","Red-breasted Flycatcher","Green Warbler","Greenish Warbler","Dusky Crag Martin"]);
+const winterVisitors=new Set(["Blyth's Reed Warbler","Taiga Flycatcher","Grey Wagtail","Barn Swallow","Eastern Red-rumped Swallow","Green Sandpiper","Rosy Starling","Western Marsh Harrier","Booted Eagle","Pied Cuckoo","Paddyfield Warbler","Booted Warbler","Siberian Stonechat","Western Yellow Wagtail","Indian Pitta","Red-breasted Flycatcher","Green Warbler","Greenish Warbler","Dusky Crag Martin"]);
 function seasonLabel(b){return winterVisitors.has(b.name)?'Winter visitor / passage':'Resident or regularly seen';}
 function seasonMatches(b,v){return !v||(v==='winter'?winterVisitors.has(b.name):!winterVisitors.has(b.name));}
 let current=0,slideNo=0,photoCache={};
